@@ -302,21 +302,55 @@ Example:
 
 ```yaml
 stages:
-
   data_ingestion:
     cmd: python src/data_ingestion.py
     deps:
-      - src/data_ingestion.py
+    - src/data_ingestion.py
+    params:
+    - data_ingestion.test_size
     outs:
-      - data/raw
-
-  preprocessing:
+    - data/raw
+  data_preprocessing:
     cmd: python src/data_preprocessing.py
     deps:
-      - data/raw
-      - src/data_preprocessing.py
+    - data/raw
+    - src/data_preprocessing.py
     outs:
-      - data/interim
+    - data/interim
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - data/interim
+    - src/feature_engineering.py
+    params:
+    - feature_engineering.max_features
+    outs:
+    - data/processed
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - data/processed
+    - src/model_building.py
+    params:
+    - model_building.n_estimators
+    - model_building.random_state
+    outs:
+    - models/model.pkl
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - models/model.pkl
+    - src/model_evaluation.py
+    metrics:
+    - reports/metrics.json
+params:
+- dvclive/params.yaml
+metrics:
+- dvclive/metrics.json
+plots:
+- dvclive/plots/metrics:
+    x: step
+
 ```
 
 Explanation:
@@ -331,7 +365,7 @@ Explanation:
 
 # Step 9 — Create params.yaml
 
-Store parameters separately.
+Store parameters separately. And remember to make the code in the .py files such that they take the parameters from param.yaml
 
 Example:
 
@@ -345,7 +379,12 @@ feature_engineering:
 model_building:
   n_estimators: 200
 ```
-
+After making params.yaml make changes in src/..py files 
+For e.g., 
+        ```python
+        params = load_params(params_path='params.yaml')
+        max_features = params['feature_engineering']['max_features']
+        ```
 This allows changing pipeline behavior **without modifying code**.
 
 ---
@@ -633,8 +672,4 @@ Fully Reproducible MLOps Pipeline
 
 ```
 
----
 
-If you want, I can also show you **3 powerful improvements that would make this repo look like a real FAANG-level MLOps project** (and most students don’t know them).  
-They would **massively boost your internship chances**.
-```
