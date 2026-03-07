@@ -381,10 +381,11 @@ model_building:
 ```
 After making params.yaml make changes in src/..py files 
 For e.g., 
-        ```python
-        params = load_params(params_path='params.yaml')
-        max_features = params['feature_engineering']['max_features']
-        ```
+
+```python
+params = load_params(params_path='params.yaml')
+max_features = params['feature_engineering']['max_features']
+```
 This allows changing pipeline behavior **without modifying code**.
 
 ---
